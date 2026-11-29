@@ -443,7 +443,6 @@
       <section class="hk-top"><h1>Your clubs</h1></section>
       <div class="hk-label">Next meeting</div>
       <div class="hk-grid">${harkPoster(sorted[0], true)}</div>
-      ${steps.length ? `<div class="hk-label">Suggested for you</div><div class="hk-sug">${steps.map(sugCard).join('')}</div>` : ''}
       ${sorted.length > 1 ? '<div class="hk-label">Upcoming</div>' : ''}
       <div class="hk-grid">
         ${sorted.slice(1).map(c => harkPoster(c, true)).join('')}
@@ -924,7 +923,7 @@
 
 
   /* ---------- "Booked Up" (main) layout: sleek, scheme-1 colors, one prompt card, collage title ---------- */
-  const LOGO = '<img class="logo-img" src="icons/logo.png?v=408" alt="Booked Up" draggable="false">';
+  const LOGO = '<img class="logo-img" src="icons/logo.png?v=409" alt="Booked Up" draggable="false">';
   const cutout = t => { let i = 0; return Array.from(t).map(ch => ch === ' ' ? '<span class="cut-gap"></span>' : `<i class="cut cut${i++ % 8}">${esc(ch)}</i>`).join(''); };
 
   // an editorial poster: cover as the headline, big serif title, ruled key facts
