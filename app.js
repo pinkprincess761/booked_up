@@ -924,7 +924,7 @@
 
 
   /* ---------- "Booked Up" (main) layout: sleek, scheme-1 colors, one prompt card, collage title ---------- */
-  const LOGO = '<img class="logo-img" src="icons/logo.png?v=407" alt="Booked Up" draggable="false">';
+  const LOGO = '<img class="logo-img" src="icons/logo.png?v=408" alt="Booked Up" draggable="false">';
   const cutout = t => { let i = 0; return Array.from(t).map(ch => ch === ' ' ? '<span class="cut-gap"></span>' : `<i class="cut cut${i++ % 8}">${esc(ch)}</i>`).join(''); };
 
   // an editorial poster: cover as the headline, big serif title, ruled key facts
@@ -1936,6 +1936,8 @@
     app.innerHTML = `
       <div class="club-top"><a class="back" href="#/club/${id}">‹ ${esc(c.name)}</a></div>
       <section class="club-head"><h1>Club settings</h1></section>
+      <div class="hk-label">Club name</div>
+      <div class="wg st-card"><label class="fl">Name<input id="cs-name" name="clubname" maxlength="40" autocomplete="off" value="${esc(c.name)}" aria-label="Club name"></label></div>
       <div class="hk-label">Club color</div>
       <div class="wg st-card"><div class="cs-colors" role="group" aria-label="Club color">${[2, 3, 5, 0, 8, 7, 1, 6].map(i => [THEME_OPTIONS[i], i]).map(([o, i]) => `<button type="button" class="cs-sw ${i === cur ? 'on' : ''}" data-theme="${i}" style="--sw:${o.t[2]}" aria-label="${o.name}" aria-pressed="${i === cur}"><span></span><em>${o.name}</em></button>`).join('')}</div></div>
       ${c.inviteCode ? `<div class="hk-label">Invite code</div>
@@ -1959,6 +1961,8 @@
     const leaveB = app.querySelector('[data-leave-club]');
     if (leaveB) leaveB.onclick = () => confirmDanger(`Leave ${c.name}?`, isOwner(c) ? `${memberName(c, heir(c).id)} becomes the owner. You can rejoin later with the club code.` : 'You can rejoin later with the club code.', 'Leave club', async () => { await leaveClub(c); location.hash = '#/'; });
     app.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { c.themeKey = +b.dataset.theme; save(); route(); });
+    { const ni = $('#cs-name'); const saveName = () => { const v = ni.value.trim().replace(/\s+/g, ' '); if (!v) { ni.value = c.name; return; } if (v !== c.name) { c.name = v; save(); const bk = app.querySelector('.club-top .back'); if (bk) bk.textContent = '‹ ' + v; } };
+      ni.addEventListener('change', saveName); ni.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ni.blur(); } }); }
     $('#cs-form').onsubmit = e => {
       e.preventDefault();
       const f = new FormData(e.target);
