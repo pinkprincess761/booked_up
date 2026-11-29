@@ -236,6 +236,7 @@
       if (!c.emoji) c.emoji = ({ c1: '🕵️', c2: '🐉', c3: '💌' })[c.id] || '📚';
       c.updates = c.updates || [];
       c.history = c.history || [];
+      if (!['c1', 'c2', 'c3'].includes(c.id)) rescuePast(c);
       const sh = ['c1', 'c2', 'c3'].includes(c.id) && (!c.history.length || !c.history[0].ratings) ? seedHistory(c.id) : null;
       if (sh) { c.history = sh; c.meetings = (c.meetings || []).filter(m => new Date(m.date) >= Date.now() - LIVE_MS); }
       c.history.forEach((h, i) => {
@@ -259,7 +260,22 @@
     });
     return s;
   }
-  function save() { try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {} afterSave(); }
+  // a meeting whose date has passed (and was never wrapped up) becomes a previous meeting instead of disappearing
+  function rescuePast(c) {
+    const old = (c.meetings || []).filter(m => new Date(m.date) < Date.now() - LIVE_MS);
+    if (!old.length) return false;
+    c.history = c.history || [];
+    old.forEach(m => {
+      const bk = bookFor(c, m) || {};
+      c.history.push({
+        id: m.id ? 'h' + m.id : 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: bk.title, author: bk.author, pages: bk.pages || null, coverId: bk.coverId, key: bk.key || '', subjects: bk.subjects,
+        date: m.date, place: m.place === 'TBD' ? '' : (m.place || ''), note: m.note || '', going: [...(m.going || [])], table: m.table || null, also: (m.also || []).slice(), ratings: {}, quotes: [], notes: [], updates: [], discussed: [],
+      });
+    });
+    c.meetings = c.meetings.filter(m => !old.includes(m));
+    return true;
+  }
+  function save() { try { (state.clubs || []).forEach(rescuePast); localStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {} afterSave(); }
 
   /* ---------- helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -908,7 +924,7 @@
 
 
   /* ---------- "Booked Up" (main) layout: sleek, scheme-1 colors, one prompt card, collage title ---------- */
-  const LOGO = '<img class="logo-img" src="icons/logo.png?v=406" alt="Booked Up" draggable="false">';
+  const LOGO = '<img class="logo-img" src="icons/logo.png?v=407" alt="Booked Up" draggable="false">';
   const cutout = t => { let i = 0; return Array.from(t).map(ch => ch === ' ' ? '<span class="cut-gap"></span>' : `<i class="cut cut${i++ % 8}">${esc(ch)}</i>`).join(''); };
 
   // an editorial poster: cover as the headline, big serif title, ruled key facts
@@ -1029,7 +1045,7 @@
       <section class="club-head">
         <h1>${mainUI ? clubMark(c) : harkUI ? '' : `<button type="button" class="emoji-btn" data-emoji aria-label="Change club emoji">${clubMark(c)}</button>`}${esc(c.name)}</h1>
       </section>
-      ${bookUI ? clubBookBody(c, next, hist) : harkUI ? `${histAll.length ? histCard(c) : ''}<div class="hk-label hk-reading">Reading</div><div class="hk-grid hk-grid-s" style="--cc:${clubColor(c.id)}"><div class="wg wg-hero wg-book"><div class="wg-hero-body"><div><div class="wg-big">${esc(c.book.title)}</div><div class="wg-sub">${esc(c.book.author || '')}${c.book.pages ? ` · ${c.book.pages} pages` : ''}</div></div><div class="wg-cover">${coverHTML(c.book, c.id)}</div></div></div></div><div class="hk-label hk-reading">Next meeting</div><div class="wg nm-empty"><div class="wg-val">Nothing scheduled yet</div><div class="wg-sub">Pick a date, time and place for the next meeting.</div><button type="button" class="btn big" data-plan>Plan a meeting</button></div>` : clubMainBody(c, next, hist)}
+      ${bookUI ? clubBookBody(c, next, hist) : harkUI ? `${histCard(c)}<div class="hk-label hk-reading">Reading</div><div class="hk-grid hk-grid-s" style="--cc:${clubColor(c.id)}"><div class="wg wg-hero wg-book"><div class="wg-hero-body"><div><div class="wg-big">${esc(c.book.title)}</div><div class="wg-sub">${esc(c.book.author || '')}${c.book.pages ? ` · ${c.book.pages} pages` : ''}</div></div><div class="wg-cover">${coverHTML(c.book, c.id)}</div></div></div></div><div class="hk-label hk-reading">Next meeting</div><div class="wg nm-empty"><div class="wg-val">Nothing scheduled yet</div><div class="wg-sub">Pick a date, time and place for the next meeting.</div><button type="button" class="btn big" data-plan>Plan a meeting</button></div>` : clubMainBody(c, next, hist)}
       ${invited.length ? `
       <div class="sec"><h2>Invited friends</h2><span class="kicker">${invited.length}</span></div>
       <ul class="invites">${invited.map(m => `
@@ -1053,12 +1069,12 @@
   // Clean: previous meetings as a half-width card beside Going
   function histHalf(c) {
     const h = [...(c.history || [])].sort((x, y) => new Date(y.date) - new Date(x.date));
-    return `<a class="wg wg-hist wg-wide" href="#/club/${c.id}/history"><div class="wg-l">Previous meetings</div><div class="wg-hrow"><div class="wg-val">${h.length} ${h.length === 1 ? 'book' : 'books'}</div><span class="wg-covers">${h.slice(0, 3).reverse().map(x => coverHTML(x, `${c.id}:${x.id}`)).join('')}</span><span class="wg-viewall">View all <i>›</i></span></div></a>`;
+    return `<a class="wg wg-hist wg-wide" href="#/club/${c.id}/history"><div class="wg-l">Previous meetings</div><div class="wg-hrow"><div class="wg-val">${h.length ? `${h.length} ${h.length === 1 ? 'book' : 'books'}` : 'None yet'}</div><span class="wg-covers">${h.slice(0, 3).reverse().map(x => coverHTML(x, `${c.id}:${x.id}`)).join('')}</span><span class="wg-viewall">${h.length ? 'View all' : 'Add one'} <i>›</i></span></div></a>`;
   }
   // Clean: previous meetings as a larger card under the poster
   function histCard(c) {
     const h = [...(c.history || [])].sort((x, y) => new Date(y.date) - new Date(x.date));
-    return `<a class="hist-card" href="#/club/${c.id}/history" style="--cc:${clubColor(c.id)}"><span class="hc-covers">${h.slice(0, 3).map(x => coverHTML(x, `${c.id}:${x.id}`)).join('')}</span><span class="hc-t"><b>Previous meetings</b><span>${h.length} ${h.length === 1 ? 'book' : 'books'}</span></span><span class="hc-chev">›</span></a>`;
+    return `<a class="hist-card" href="#/club/${c.id}/history" style="--cc:${clubColor(c.id)}"><span class="hc-covers">${h.slice(0, 3).map(x => coverHTML(x, `${c.id}:${x.id}`)).join('')}</span><span class="hc-t"><b>Previous meetings</b><span>${h.length ? `${h.length} ${h.length === 1 ? 'book' : 'books'}` : 'None yet. Tap to add one'}</span></span><span class="hc-chev">›</span></a>`;
   }
 
   function meetingPage(id, asClub, live) {
@@ -1102,7 +1118,7 @@
       <section class="club-head"><h1>Meeting time</h1></section><div class="hk-label hk-reading">${esc(bookFor(c, meet).title)} · ${fmtTime(meet.date)}${meet.place ? ' · ' + esc(meet.place) : ''}</div>`;
     app.innerHTML = `
       ${live ? liveTop : asClub ? clubTop : clubBar(c, `#/club/${c.id}`, 'Meeting')}
-      ${bookUI ? bookHero(c, meet, 'next') : harkUI ? harkHero(c, meet, 'next', asClub ? ourList(c, true) + (histN ? histHalf(c) : '') : '') + (asClub ? booksBlock(c, meet, true) : '') : posterHero(c, meet, 'next')}
+      ${bookUI ? bookHero(c, meet, 'next') : harkUI ? harkHero(c, meet, 'next', asClub ? ourList(c, true) + histHalf(c) : '') + (asClub ? booksBlock(c, meet, true) : '') : posterHero(c, meet, 'next')}
 
       <div class="mtabs" role="tablist">
         <button type="button" class="mtab ${tab === 'details' ? 'on' : ''}" data-mtab="details" role="tab">RSVP</button>
