@@ -923,7 +923,7 @@
 
 
   /* ---------- "Booked Up" (main) layout: sleek, scheme-1 colors, one prompt card, collage title ---------- */
-  const LOGO = '<img class="logo-img" src="icons/logo.png?v=413" alt="Booked Up" draggable="false">';
+  const LOGO = '<img class="logo-img" src="icons/logo.png?v=414" alt="Booked Up" draggable="false">';
   const cutout = t => { let i = 0; return Array.from(t).map(ch => ch === ' ' ? '<span class="cut-gap"></span>' : `<i class="cut cut${i++ % 8}">${esc(ch)}</i>`).join(''); };
 
   // an editorial poster: cover as the headline, big serif title, ruled key facts
@@ -1477,7 +1477,7 @@
       const picked = x => c.upNext && normTitle(c.upNext.title) === normTitle(x.title);
       app.innerHTML = `
         <div class="club-top"><a class="back" href="#/club/${c.id}">‹ Next meeting</a></div>
-        <section class="club-head"><h1>${esc(c.name)}'s want to read</h1></section>
+        <section class="club-head"><h1>${esc(c.name)}'s Want to Read</h1></section>
         <div class="hk-label hk-sugg-head"><span>Want to read</span><button type="button" class="hk-add" data-pick>+ Suggest a book</button></div>
         ${sugg.length + wl.length ? `<div class="wg hk-list">${[
           ...sugg.map(x => `<div class="hk-row sg-row" style="--cc:${clubColor(c.id)}"><a class="hk-rc" href="#/browse/book?${wishParams(x)}"><span class="cover" data-cover="${c.id}:s:${x.id}">${x.coverId ? coverImg(x.coverId, x.title) : ''}<em>${initial(x.title)}</em></span></a><div class="hk-rt"><a class="hk-rl" href="#/browse/book?${wishParams(x)}"><b>${esc(x.title)}</b></a><span>${esc(x.author)}${x.pages ? ` · ${x.pages} pages` : ''}</span>${picked(x) ? '<em class="sg-picked">Picked</em>' : ''}${x.by === ME ? `<button type="button" class="hk-rmlink" data-rm-sugg="${x.id}">Remove</button>` : ''}</div><span class="hk-who static">${wantAvatars(c, x)}</span><button type="button" class="hk-plus ${x.votes.includes(ME) ? 'on' : ''}" data-vote="${x.id}" aria-pressed="${x.votes.includes(ME)}" aria-label="${x.votes.includes(ME) ? 'Remove your vote for' : 'Vote for'} ${esc(x.title)}">${x.votes.includes(ME) ? '✓' : '+'}</button></div>`),
