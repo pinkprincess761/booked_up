@@ -908,7 +908,7 @@
 
 
   /* ---------- "Booked Up" (main) layout: sleek, scheme-1 colors, one prompt card, collage title ---------- */
-  const LOGO = '<img class="logo-img" src="icons/logo.png?v=405" alt="Booked Up" draggable="false">';
+  const LOGO = '<img class="logo-img" src="icons/logo.png?v=406" alt="Booked Up" draggable="false">';
   const cutout = t => { let i = 0; return Array.from(t).map(ch => ch === ' ' ? '<span class="cut-gap"></span>' : `<i class="cut cut${i++ % 8}">${esc(ch)}</i>`).join(''); };
 
   // an editorial poster: cover as the headline, big serif title, ruled key facts
